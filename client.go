@@ -73,7 +73,9 @@ func WithBaseURL(u string) Option { return func(s *settings) { s.baseURL = u } }
 func WithAPIKey(key string) Option { return func(s *settings) { s.apiKey = key } }
 
 // WithHTTPClient sets the http.Client to start from. The Client keeps its own
-// copy, with redirects switched off and the timeout of WithTimeout.
+// copy, with redirects switched off and the timeout of WithTimeout. Its
+// Transport and cookie Jar are used as they are: a RoundTripper that follows
+// redirects itself, logs headers or uses a proxy still does so.
 func WithHTTPClient(c *http.Client) Option { return func(s *settings) { s.httpClient = c } }
 
 // WithTimeout sets the time one call may take. Default 30 seconds; it must be

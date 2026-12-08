@@ -21,6 +21,7 @@ import (
 	"io"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -377,10 +378,28 @@ func linkCmd(fs *flag.FlagSet) action {
 	fs.StringVar(&a.CheckIn, "check-in", "", "YYYY-MM-DD")
 	fs.StringVar(&a.CheckOut, "check-out", "", "YYYY-MM-DD")
 	fs.IntVar(&a.Adults, "adults", 0, "adults per room, 1 to 8")
+	rooms := fs.Int("rooms", 0, "number of rooms, 1 to 8")
+	children := fs.Int("children", -1, "children per room, 0 to 4")
+	ages := fs.String("children-ages", "", "ages of the children, comma separated, each 0 to 17")
 	fs.StringVar(&a.Currency, "currency", "", "ISO 4217 code")
 	return func(ctx context.Context, c *obotravel.Client, args []string, out io.Writer, asJSON bool) error {
 		if len(args) != 0 {
 			return errUsage
+		}
+		if *rooms > 0 {
+			a.Rooms = obotravel.RoomCount(*rooms)
+		}
+		if *children >= 0 {
+			a.Children = obotravel.Int(*children)
+		}
+		if *ages != "" {
+			for _, part := range strings.Split(*ages, ",") {
+				age, err := strconv.Atoi(strings.TrimSpace(part))
+				if err != nil {
+					return errUsage
+				}
+				a.ChildrenAges = append(a.ChildrenAges, age)
+			}
 		}
 		res, err := c.GetBookingLink(ctx, a)
 		if err != nil {

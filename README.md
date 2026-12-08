@@ -73,6 +73,8 @@ client, err := obotravel.New(
 )
 ```
 
+`WithHTTPClient` copies your client and switches its redirects off, but its `Transport` and cookie `Jar` are used as they are: a `RoundTripper` that follows redirects itself, logs headers or uses a proxy still does so, and the key header goes through it.
+
 - One method per tool, each taking a `context.Context` and an args struct: `SearchDestinations`, `SearchHotels`, `GetHotelDetails`, `GetHotelOffers`, `GetOfferPolicies`, `GetPriceCalendar`, `FindDeals`, `PlanTrips`, `GetTripIdeas`, `ListBrandHotels`, `CompareHotels`, `SearchFlexibleDates`, `FindCheapestWeekends`, `GetBookingLink`.
 - Zero values are left out of the request. Where an explicit `false` or `0` means something (`RefundableOnly`, `MinStars`, `Offset`, `Children`, coordinates), the field is a pointer: use `obotravel.Bool(false)`, `obotravel.Int(0)` or `obotravel.Float(0)` to send it.
 - Occupancy is an embedded `Occupancy` struct: `Adults` (1 to 8 per room), `Children` (0 to 4 per room), `ChildrenAges`, and `Rooms` as `obotravel.RoomCount(2)` or `obotravel.RoomList(obotravel.RoomSpec{Adults: 2, Children: []int{7}})`.
@@ -91,7 +93,7 @@ obo weekends Lisbon -weeks 8
 obo ideas -theme beach
 obo brand "Example Collection"
 obo details HOTEL_ID
-obo link -hotel-id HOTEL_ID -check-in 2027-05-12 -check-out 2027-05-15
+obo link -hotel-id HOTEL_ID -check-in 2027-05-12 -check-out 2027-05-15 -rooms 2 -children 1 -children-ages 7
 obo tools
 obo search Lisbon -check-in 2027-05-12 -check-out 2027-05-15 -adults 2
 obo offers HOTEL_ID -check-in 2027-05-12 -check-out 2027-05-15
@@ -124,7 +126,7 @@ case errors.As(err, &transportErr):
 | Situation | Type and `Code` | Retryable |
 | --- | --- | --- |
 | `INVALID_INPUT`, `INVALID_DATES`, `INVALID_OCCUPANCY`, `DESTINATION_NOT_FOUND`, `DESTINATION_AMBIGUOUS`, `HOTEL_NOT_FOUND`, `UNSUPPORTED_CURRENCY` | `*ToolError` | no |
-| `NO_AVAILABILITY`, `UPSTREAM_TIMEOUT`, `UPSTREAM_ERROR`, `RATE_LIMITED`, `OFFER_EXPIRED`, `PRICE_CHANGED`, `TOOL_BUDGET_EXCEEDED`, `INTERNAL` | `*ToolError` | yes |
+| `NO_AVAILABILITY`, `UPSTREAM_TIMEOUT`, `UPSTREAM_ERROR`, `RATE_LIMITED`, `OFFER_EXPIRED`, `PRICE_CHANGED`, `TOOL_BUDGET_EXCEEDED`, `INTERNAL`, `OFFER_NOT_AVAILABLE` | `*ToolError` | yes |
 | A code this package does not know yet | `*ToolError` | as the server says |
 | HTTP 401: the server did not accept the personal key | `*TransportError`, `INVALID_API_KEY` | no |
 | A limit hit on `tools/list` or `initialize` (JSON-RPC -32000) | `*TransportError`, `RATE_LIMITED` | yes |

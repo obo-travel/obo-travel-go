@@ -167,3 +167,21 @@ func TestVersion(t *testing.T) {
 		t.Errorf("exit %d, %q", code, out)
 	}
 }
+
+func TestLinkRoomFlags(t *testing.T) {
+	m := startMock(t)
+	code, _, errOut := runCLI(t, nil, "-base-url", m.MCPURL(), "link", "-hotel-id", "h_example_001",
+		"-rooms", "2", "-children", "1", "-children-ages", "7, 9")
+	if code != 0 {
+		t.Fatalf("exit %d, stderr %s", code, errOut)
+	}
+	params, _ := m.Requests()[0].Body["params"].(map[string]any)
+	args, _ := params["arguments"].(map[string]any)
+	got, _ := json.Marshal(map[string]any{"rooms": args["rooms"], "children": args["children"], "children_ages": args["children_ages"]})
+	if string(got) != `{"children":1,"children_ages":[7,9],"rooms":2}` {
+		t.Errorf("arguments %s", got)
+	}
+	if code, _, _ := runCLI(t, nil, "-base-url", m.MCPURL(), "link", "-children-ages", "seven"); code != 2 {
+		t.Errorf("a bad age gave exit %d, want 2", code)
+	}
+}

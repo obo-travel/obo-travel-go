@@ -28,6 +28,7 @@ const (
 	CodePriceChanged       = "PRICE_CHANGED"
 	CodeToolBudgetExceeded = "TOOL_BUDGET_EXCEEDED"
 	CodeInternal           = "INTERNAL"
+	CodeOfferNotAvailable  = "OFFER_NOT_AVAILABLE"
 
 	// CodeUnknownError is used when a tool error carries no code at all.
 	CodeUnknownError = "UNKNOWN_ERROR"
@@ -58,6 +59,7 @@ var retryableToolCodes = map[string]bool{
 	CodePriceChanged:       true,
 	CodeToolBudgetExceeded: true,
 	CodeInternal:           true,
+	CodeOfferNotAvailable:  true,
 }
 
 // IsRetryableCode reports whether a documented tool error code usually means
