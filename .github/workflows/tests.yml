@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Each job runs in the official Go image, so every supported version is
+    # tested whatever the runner image ships. The module uses the standard
+    # library only: nothing is downloaded.
+    container: golang:${{ matrix.go }}
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.24", "1.25"]
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v5
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race ./...

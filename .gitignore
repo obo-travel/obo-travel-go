@@ -1,0 +1,8 @@
+# Binaries built by hand
+/obo
+/obo.exe
+*.test
+*.out
+coverage.*
+.env
+.DS_Store
