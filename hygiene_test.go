@@ -47,7 +47,7 @@ func TestRequiredFiles(t *testing.T) {
 		}
 	}
 	license := readFile(t, "LICENSE")
-	if !strings.HasPrefix(license, "MIT License") || !strings.Contains(license, "Copyright (c) 2026 One Booking Online") {
+	if !strings.HasPrefix(license, "MIT License") || !strings.Contains(license, "Copyright (c) 2026 OneBookingOnline.com") {
 		t.Error("LICENSE is not the MIT text of One Booking Online")
 	}
 }
